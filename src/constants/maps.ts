@@ -9,7 +9,7 @@ export const maps = {
   animal_crossing_map: {
     model: AnimalCrossingMapGLB,
     scale: 20,
-    position: [-15, -0.6, 10],
+    position: [-15, -1, 10],
   },
   city_scene_tokyo: {
     model: CitySceneTokyoMapGLB,
