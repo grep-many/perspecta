@@ -1,15 +1,16 @@
 import { Character, type CharacterActionName } from "@/components";
 import { CharacterControlConfig, type KeyboardControlsAction } from "@/constants";
+import { CameraConfig, CameraLevaConfig } from "@/constants/camera";
 import { useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CapsuleCollider, RapierRigidBody, RigidBody } from "@react-three/rapier";
 import { useControls } from "leva";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-// Pre-allocate math objects to avoid Garbage Collection during useFrame
 const _tempWorldPos = new THREE.Vector3();
 const _tempLookAtWorldPos = new THREE.Vector3();
+const _targetDirection = new THREE.Vector3();
 
 export const CharacterController = () => {
   const { WALK_SPEED, RUN_SPEED, ROTATION_SPEED } = useControls(
@@ -17,76 +18,94 @@ export const CharacterController = () => {
     CharacterControlConfig,
   );
 
-  // Use a ref to track the animation name internally to avoid redundant state updates
+  const [cameraValues, setCamera] = useControls("Camera", () => CameraLevaConfig);
+
+  const { mode, targetZ, positionY, positionZ } = cameraValues;
+
+  useEffect(() => {
+    const preset = CameraConfig[mode];
+
+    setCamera({
+      targetZ: preset.target.z,
+      positionY: preset.position.y,
+      positionZ: preset.position.z,
+    });
+  }, [mode, setCamera]);
+
+  // State remains for the Character component's prop, but we'll use a ref to check before updating
   const [animation, setAnimation] = useState<CharacterActionName>("idle");
   const currentAnimation = useRef<CharacterActionName>("idle");
 
-  // Refs for scene objects
   const rigidBodyRef = useRef<RapierRigidBody>(null);
   const containerRef = useRef<THREE.Group>(null);
   const characterRef = useRef<THREE.Group>(null);
-
-  // Refs for camera logic
   const cameraTargetRef = useRef<THREE.Group>(null);
   const cameraPositionRef = useRef<THREE.Group>(null);
   const cameraLookAt = useRef(new THREE.Vector3());
 
   const rotationTarget = useRef(0);
+  const characterRotationTarget = useRef(0); // New: separate rotation for the model
   const [, get] = useKeyboardControls<KeyboardControlsAction>();
 
-  /**
-   * Helper to update animation state only when it actually changes
-   */
   const updateAnimation = (newAnim: CharacterActionName) => {
     if (currentAnimation.current !== newAnim) {
-      setAnimation(newAnim);
       currentAnimation.current = newAnim;
+      setAnimation(newAnim); // Only triggers a re-render when the animation actually changes
     }
   };
 
   useFrame(({ camera }) => {
     const rb = rigidBodyRef.current;
     const container = containerRef.current;
-    if (!rb || !container) return;
+    const character = characterRef.current;
+    if (!rb || !container || !character) return;
 
     const { forward, backward, left, right, run, hi } = get();
-    const movement = {
-      x: right ? -1 : left ? 1 : 0,
-      z: backward ? -1 : forward ? 1 : 0,
-    };
 
-    const speed = run ? RUN_SPEED : WALK_SPEED;
+    // 1. Determine local movement intent
+    const moveX = right ? (backward ? 1 : -1) : left ? (backward ? -1 : 1) : 0;
+    const moveZ = backward ? -1 : forward ? 1 : 0;
 
-    // We update the target rotation based on horizontal input
-    if (movement.x !== 0) {
-      rotationTarget.current += ROTATION_SPEED * movement.x;
+    // 2. Handle Camera/Container rotation (Left/Right keys)
+    if (moveX !== 0) {
+      rotationTarget.current += ROTATION_SPEED * moveX;
     }
+    container.rotation.y = THREE.MathUtils.lerp(container.rotation.y, rotationTarget.current, 0.1);
 
+    // 3. Handle Movement & Character Facing
+    const speed = run ? RUN_SPEED : WALK_SPEED;
     const currentVel = rb.linvel();
-    const targetVel = { x: 0, y: currentVel.y, z: 0 }; // Preserve gravity (y)
+    _targetDirection.set(0, 0, 0);
 
-    if (movement.x !== 0 || movement.z !== 0) {
-      // Calculate movement direction relative to the character's rotation
-      targetVel.x = Math.sin(rotationTarget.current) * speed;
-      targetVel.z = Math.cos(rotationTarget.current) * speed;
+    if (moveZ !== 0 || (moveX !== 0 && !forward && !backward)) {
+      // Rotate character model to face the direction of travel relative to the container
+      // If moveZ is -1 (backward), atan2 will give us PI (180 degrees)
+      characterRotationTarget.current = Math.atan2(0, moveZ);
 
-      updateAnimation(run ? "run" : "walk");
+      // Calculate velocity based on container rotation
+      _targetDirection.x = Math.sin(rotationTarget.current) * moveZ * speed;
+      _targetDirection.z = Math.cos(rotationTarget.current) * moveZ * speed;
+
+      if (!left && !right) updateAnimation(run ? "run" : "walk");
     } else {
       updateAnimation(hi ? "wave" : "idle");
     }
 
-    // Apply linear velocity to the rigid body
-    rb.setLinvel(targetVel, true);
+    // Apply physics
+    rb.setLinvel({ x: _targetDirection.x, y: currentVel.y, z: _targetDirection.z }, true);
 
-    // Lerp the container's rotation so it feels organic
-    container.rotation.y = THREE.MathUtils.lerp(container.rotation.y, rotationTarget.current, 1);
+    // Smoothly turn the character model independently of the camera container
+    character.rotation.y = THREE.MathUtils.lerp(
+      character.rotation.y,
+      characterRotationTarget.current,
+      0.1,
+    );
 
+    // 4. Camera Follow Logic
     if (cameraPositionRef.current && cameraTargetRef.current) {
-      // Move camera toward the pre-defined slot behind the character
       cameraPositionRef.current.getWorldPosition(_tempWorldPos);
       camera.position.lerp(_tempWorldPos, 0.1);
 
-      // Make camera look at the target slot in front of the character
       cameraTargetRef.current.getWorldPosition(_tempLookAtWorldPos);
       cameraLookAt.current.lerp(_tempLookAtWorldPos, 0.1);
       camera.lookAt(cameraLookAt.current);
@@ -97,13 +116,13 @@ export const CharacterController = () => {
     <RigidBody
       ref={rigidBodyRef}
       colliders={false}
-      lockRotations // Keeps the character from tipping over
+      lockRotations
       enabledRotations={[false, false, false]}
     >
       <CapsuleCollider args={[0.08, 0.15]} />
       <group ref={containerRef}>
-        <group ref={cameraTargetRef} position-z={1.5} />
-        <group ref={cameraPositionRef} position-y={4} position-z={-4} />
+        <group ref={cameraTargetRef} position-z={targetZ} />
+        <group ref={cameraPositionRef} position-y={positionY} position-z={positionZ} />
         <group ref={characterRef}>
           <Character scale={0.18} position-y={-0.25} animation={animation} />
         </group>
