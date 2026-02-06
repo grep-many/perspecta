@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import React, { type JSX } from "react";
 import { useGLTF, useAnimations } from "@react-three/drei";
-import { CharacterGLB } from "@/assets";
 import { RigidBody } from "@react-three/rapier";
 
 type Props = Omit<JSX.IntrinsicElements["primitive"], "object"> & {
@@ -40,5 +39,3 @@ export const Map = ({ model, ...props }: Props) => {
     </group>
   );
 };
-
-useGLTF.preload(CharacterGLB);
