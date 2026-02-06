@@ -29,7 +29,7 @@ export const CameraLevaConfig = {
   targetZ: {
     value: CameraConfig.Far.target.z,
     min: CameraConfig.Near.target.z,
-    max: CameraConfig.Far.target.z,
+    max: 4,
     step: 0.1,
   },
   positionY: {

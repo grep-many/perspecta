@@ -43,7 +43,7 @@ export const Experience = () => {
           attach={"shadow-camera"}
         />
       </directionalLight>
-      <Physics debug>
+      <Physics key={map}>
         <Map scale={maps[map].scale} position={maps[map].position} model={maps[map].model} />
         <CharacterController />
       </Physics>

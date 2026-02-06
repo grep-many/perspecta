@@ -5,7 +5,7 @@ import { useKeyboardControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CapsuleCollider, RapierRigidBody, RigidBody } from "@react-three/rapier";
 import { useControls } from "leva";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 const _tempWorldPos = new THREE.Vector3();
@@ -44,7 +44,8 @@ export const CharacterController = () => {
   const cameraLookAt = useRef(new THREE.Vector3());
 
   const rotationTarget = useRef(0);
-  const characterRotationTarget = useRef(0); // New: separate rotation for the model
+  const characterRotationTarget = useRef(0);
+  const userTouch = useRef(false);
   const [, get] = useKeyboardControls<KeyboardControlsAction>();
 
   const updateAnimation = (newAnim: CharacterActionName) => {
@@ -54,7 +55,13 @@ export const CharacterController = () => {
     }
   };
 
-  useFrame(({ camera }) => {
+  const touchCharacterSpeed =
+    useMemo(() => {
+      const allSpeed = WALK_SPEED + RUN_SPEED;
+      return allSpeed / (allSpeed > 8 ? 4 : 2);
+    }, [WALK_SPEED, RUN_SPEED]) || 0.5;
+
+  useFrame(({ camera, pointer }) => {
     const rb = rigidBodyRef.current;
     const container = containerRef.current;
     const character = characterRef.current;
@@ -63,12 +70,22 @@ export const CharacterController = () => {
     const { forward, backward, left, right, run, hi } = get();
 
     // 1. Determine local movement intent
-    const moveX = right ? (backward ? 1 : -1) : left ? (backward ? -1 : 1) : 0;
-    const moveZ = backward ? -1 : forward ? 1 : 0;
+    const move = {
+      x: 0,
+      z: 0,
+    };
+
+    move.x = right ? (backward ? 1 : -1) : left ? (backward ? -1 : 1) : 0;
+    move.z = backward ? -1 : forward ? 1 : 0;
+
+    if (userTouch.current) {
+      move.x = Math.abs(pointer.x) > 0.1 ? -pointer.x : 0;
+      move.z = (pointer.y + 0.4) * touchCharacterSpeed;
+    }
 
     // 2. Handle Camera/Container rotation (Left/Right keys)
-    if (moveX !== 0) {
-      rotationTarget.current += ROTATION_SPEED * moveX;
+    if (move.x !== 0) {
+      rotationTarget.current += ROTATION_SPEED * move.x;
     }
     container.rotation.y = THREE.MathUtils.lerp(container.rotation.y, rotationTarget.current, 0.1);
 
@@ -77,16 +94,17 @@ export const CharacterController = () => {
     const currentVel = rb.linvel();
     _targetDirection.set(0, 0, 0);
 
-    if (moveZ !== 0 || (moveX !== 0 && !forward && !backward)) {
+    if (move.z !== 0 || (move.x !== 0 && !forward && !backward)) {
       // Rotate character model to face the direction of travel relative to the container
-      // If moveZ is -1 (backward), atan2 will give us PI (180 degrees)
-      characterRotationTarget.current = Math.atan2(0, moveZ);
+      // If move.z is -1 (backward), atan2 will give us PI (180 degrees)
+      characterRotationTarget.current = Math.atan2(0, move.z);
 
       // Calculate velocity based on container rotation
-      _targetDirection.x = Math.sin(rotationTarget.current) * moveZ * speed;
-      _targetDirection.z = Math.cos(rotationTarget.current) * moveZ * speed;
+      _targetDirection.x = Math.sin(rotationTarget.current) * move.z * speed;
+      _targetDirection.z = Math.cos(rotationTarget.current) * move.z * speed;
 
-      if (!left && !right) updateAnimation(run ? "run" : "walk");
+      console.log(move.z);
+      updateAnimation(run || ( move.z > touchCharacterSpeed) ? "run" : "walk");
     } else {
       updateAnimation(hi ? "wave" : "idle");
     }
@@ -110,6 +128,26 @@ export const CharacterController = () => {
       cameraLookAt.current.lerp(_tempLookAtWorldPos, 0.1);
       camera.lookAt(cameraLookAt.current);
     }
+  });
+
+  useEffect(() => {
+    const active = () => {
+      userTouch.current = true;
+    };
+    const inActive = () => {
+      userTouch.current = false;
+    };
+
+    document.addEventListener("touchstart", active);
+    document.addEventListener("touchend", inActive);
+    document.addEventListener("mousedown", active);
+    document.addEventListener("mouseup", inActive);
+    return () => {
+      document.removeEventListener("touchstart", active);
+      document.removeEventListener("touchend", inActive);
+      document.removeEventListener("mousedown", active);
+      document.removeEventListener("mouseup", inActive);
+    };
   });
 
   return (
