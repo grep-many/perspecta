@@ -9,10 +9,10 @@ import { CharacterGLB } from "@/assets";
 import type { JSX } from "react";
 import React from "react";
 
-type ActionName = "dive" | "fall" | "idle" | "jump_air" | "jump_up" | "run" | "walk" | "wave";
+export type CharacterActionName = "dive" | "fall" | "idle" | "jump_air" | "jump_up" | "run" | "walk" | "wave";
 
 interface GLTFAction extends THREE.AnimationClip {
-  name: ActionName;
+  name: CharacterActionName;
 }
 
 export type CharacterGLTF = ReturnType<typeof useGLTF> & {
@@ -30,7 +30,7 @@ export type CharacterGLTF = ReturnType<typeof useGLTF> & {
 };
 
 type Props = JSX.IntrinsicElements["group"] & {
-  animation: ActionName;
+  animation: CharacterActionName;
 };
 
 export const Character = ({ animation, ...props }: Props) => {

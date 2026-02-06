@@ -14,9 +14,11 @@ export const CharacterControlConfig = {
     step: 0.1,
   },
   ROTATION_SPEED: {
-    value: degToRad(0.5),
+    value: degToRad(3),
     min: degToRad(0.1),
     max: degToRad(5),
     step: degToRad(0.1),
   },
+  // JUMP_FORCE: { value: 0.5, min: 0.1, max: 2, step: 0.1 },
+  // GRAVITY_STRENGTH: { value: 2.5, min: 1, max: 10, step: 0.1 },
 };

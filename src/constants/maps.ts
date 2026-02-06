@@ -4,7 +4,7 @@ export const maps = {
   castle_on_hills: {
     model: CastleOnHillsMapGLB,
     scale: 3,
-    position: [-6, -7.5, 0],
+    position: [-6, -8, 0],
   },
   animal_crossing_map: {
     model: AnimalCrossingMapGLB,
@@ -14,7 +14,7 @@ export const maps = {
   city_scene_tokyo: {
     model: CitySceneTokyoMapGLB,
     scale: 0.72,  
-    position: [0, -0.5, -3.5],
+    position: [0, -1.5, -3.5],
   },
   de_dust_2_with_real_light: {
     model: DeDust2WithRealLightMapGLB,
