@@ -4,7 +4,7 @@ export const maps = {
   castle_on_hills: {
     model: CastleOnHillsMapGLB,
     scale: 3,
-    position: [-6, -7.2, 0],
+    position: [-6, -7.5, 0],
   },
   animal_crossing_map: {
     model: AnimalCrossingMapGLB,
