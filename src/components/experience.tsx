@@ -1,14 +1,19 @@
-import { maps, type MapsName } from "@/assets";
-import { Environment, OrbitControls, OrthographicCamera } from "@react-three/drei";
+import { maps, type MapsName } from "@/constants";
+import {
+  Environment,
+  // OrbitControls,
+  OrthographicCamera,
+} from "@react-three/drei";
 import { useControls } from "leva";
 import React from "react";
-import { Character } from "./character";
-import { Map } from "./map";
+import { CharacterController, Map } from "@/components";
+import { Physics } from "@react-three/rapier";
+import * as THREE from "three";
 
 const options = Object.keys(maps) as MapsName[];
 
 export const Experience = () => {
-  const shadowRef = React.useRef(null);
+  const shadowRef = React.useRef<THREE.OrthographicCamera>(null);
 
   const { map } = useControls("Map", {
     map: {
@@ -17,10 +22,9 @@ export const Experience = () => {
     },
   });
 
-
   return (
     <>
-      <OrbitControls />
+      {/* <OrbitControls /> */}
       <Environment preset="sunset" />
       <directionalLight
         intensity={0.65}
@@ -39,8 +43,10 @@ export const Experience = () => {
           attach={"shadow-camera"}
         />
       </directionalLight>
-      <Map scale={maps[map].scale} position={maps[map].position} model={maps[map].model} />
-      <Character scale={0.18} position-y={-0.25} animation={"idle"} />
+      <Physics debug>
+        <Map scale={maps[map].scale} position={maps[map].position} model={maps[map].model} />
+        <CharacterController />
+      </Physics>
     </>
   );
 };
