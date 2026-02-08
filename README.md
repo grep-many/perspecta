@@ -1,5 +1,5 @@
 <h1>
-  <img src="./public/perspecta-logo.png" alt="Perspecta Logo" width="40" style="vertical-align: middle;" />
+  <img src="./public/favicon.ico" alt="Perspecta Logo" width="40" style="vertical-align: middle;" />
 Perspecta
 </h1>
 
