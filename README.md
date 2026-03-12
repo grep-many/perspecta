@@ -3,12 +3,13 @@
 Perspecta
 </h1>
 
-**A third-person 3D character controller playground built with React, Three.js, and real-time physics.**
+> A third-person 3D character controller playground built with React, Three.js, and real-time physics.
 
 ---
 
 ## Badges
 
+![GitHub Actions](https://github.com/grep-many/perspecta/actions/workflows/github-pages.yml/badge.svg)
 ![Type](https://img.shields.io/badge/type-Web%20%7C%203D%20Interactive-blue)
 ![Framework](https://img.shields.io/badge/framework-React%2019%20%2B%20Three.js-black)
 ![Renderer](https://img.shields.io/badge/renderer-@react--three/fiber-green)
