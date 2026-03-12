@@ -17,7 +17,7 @@ export const Button = ({ children, ...props }: React.ComponentProps<"button">) =
       border: "none",
       padding: "10px",
       backdropFilter: "blur(10px)",
-      cursor:"pointer",
+      cursor: "pointer",
     }}
   >
     {children}

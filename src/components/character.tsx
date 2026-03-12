@@ -9,7 +9,15 @@ import { CharacterGLB } from "@/assets";
 import type { JSX } from "react";
 import React from "react";
 
-export type CharacterActionName = "dive" | "fall" | "idle" | "jump_air" | "jump_up" | "run" | "walk" | "wave";
+export type CharacterActionName =
+  | "dive"
+  | "fall"
+  | "idle"
+  | "jump_air"
+  | "jump_up"
+  | "run"
+  | "walk"
+  | "wave";
 
 interface GLTFAction extends THREE.AnimationClip {
   name: CharacterActionName;

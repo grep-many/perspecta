@@ -103,7 +103,7 @@ export const CharacterController = () => {
       _targetDirection.x = Math.sin(rotationTarget.current) * move.z * speed;
       _targetDirection.z = Math.cos(rotationTarget.current) * move.z * speed;
 
-      updateAnimation(run || ( move.z > touchCharacterSpeed) ? "run" : "walk");
+      updateAnimation(run || move.z > touchCharacterSpeed ? "run" : "walk");
     } else {
       updateAnimation(hi ? "wave" : "idle");
     }

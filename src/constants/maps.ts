@@ -1,4 +1,10 @@
-import { AnimalCrossingMapGLB, CastleOnHillsMapGLB, CitySceneTokyoMapGLB, DeDust2WithRealLightMapGLB, MedievalFantasyBookMapGLB } from "@/assets";
+import {
+  AnimalCrossingMapGLB,
+  CastleOnHillsMapGLB,
+  CitySceneTokyoMapGLB,
+  DeDust2WithRealLightMapGLB,
+  MedievalFantasyBookMapGLB,
+} from "@/assets";
 
 export const maps = {
   castle_on_hills: {
@@ -13,7 +19,7 @@ export const maps = {
   },
   city_scene_tokyo: {
     model: CitySceneTokyoMapGLB,
-    scale: 0.72,  
+    scale: 0.72,
     position: [0, -1.5, -3.5],
   },
   de_dust_2_with_real_light: {
